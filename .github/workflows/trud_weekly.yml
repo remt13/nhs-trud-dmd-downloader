@@ -9,8 +9,8 @@ jobs:
   download:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -18,3 +18,10 @@ jobs:
         env:
           TRUD_API_KEY: ${{ secrets.TRUD_API_KEY }}
         run: python trud_download.py --items 24 --out data --force
+      - name: Build EAN table
+        run: python build_ean_table.py data/item_24/latest/xml --out ean_table.csv
+      - name: Upload to Google Sheets
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+        run: python upload_to_sheets.py ean_table.csv --tab "EAN table"
